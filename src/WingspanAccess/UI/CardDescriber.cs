@@ -32,7 +32,10 @@ internal static class CardDescriber
             return Zones.StartCardsZone.Summary(view);
 
         string description = DescribeCard(view);
-        bool? marked = Game.DrawAnnouncer.IsMarked(view);
+        // Copying a neighbour's power: a bird whose power the game does not let you copy says so first.
+        if (Game.CopyPowerAnnouncer.CanCopy(view) == false)
+            description = $"{Loc.Get("copy.not_copyable")}, {description}";
+        bool? marked = Game.DrawAnnouncer.IsMarked(view) ?? Game.CopyPowerAnnouncer.IsChosen(view);
         return marked == true ? $"{Loc.Get("card.marked")}, {description}" : description;
     }
 

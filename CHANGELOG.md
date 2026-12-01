@@ -5,6 +5,13 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Fixed
+
+- Copying the brown power of a neighbour's bird (Tui, lyrebirds) gave no sign that Enter had
+  chosen the bird, so Space seemed to offer only skipping. Enter now says "Common Chaffinch chosen.
+  Space copies its power.", the screen explains its keys, and a bird whose power cannot be copied
+  says so.
+
 ## [0.3.0] - 2026-11-24
 
 ### Added

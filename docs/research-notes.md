@@ -462,3 +462,14 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
 - `BirdData.IsFlightless`: these birds print an asterisk (`FontSpriteAtlasAddOn` sprite `asterisk`)
   as wingspan, which counts as any wingspan ("gilt als Joker", Oceania tutorial chapter 3).
 - `Rules.Player.P_BirdCards` is a `List<ObscuredInt>` of the bird ids in the hand.
+
+### Copying a neighbour's power (2026-12-01)
+
+- `CopyBrownPowerFromOtherPlayerHabitat_Decision` (Tui, Graurücken-Leierschwanz; a player's report
+  of 2026-11-30, reproduced in the Oceania tutorial, chapter 3) shows the copyable birds of the
+  neighbour's habitat as a `CardChoice` (`birdCardChoice`; against the Automa the tray's birds).
+  Enter (A) on a card sets `chosenBirdCardView` and lifts the card, nothing else; Space (Y) then
+  copies, and without a choice Space opens `SkipPower_Popup`. `otherPlayerBirdsAvailable` lists
+  the copyable birds (the tutorial: only `Wedge_tailed_Eagle_350`); `neighborPlayerType` is
+  `PreviousPlayer` or `NextPlayer`. The flags `isBirdCopyingInProgress`, `powerCopied` and
+  `changesCommited` are set while and after copying.
