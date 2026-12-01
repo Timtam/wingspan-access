@@ -5,6 +5,8 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-01
+
 ### Fixed
 
 - Copying the brown power of a neighbour's bird (Tui, lyrebirds) gave no sign that Enter had
