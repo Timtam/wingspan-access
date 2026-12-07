@@ -5,6 +5,8 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-07
+
 ### Fixed
 
 - Choosing cards from your hand for a task (discarding at the end of a turn or for the forest's
