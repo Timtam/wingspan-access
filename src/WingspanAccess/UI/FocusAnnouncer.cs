@@ -466,7 +466,9 @@ internal static class FocusAnnouncer
         _nextTextCheck = Time.frameCount + 6;
 
         // Board slots stay selected while the view moves to another habitat; a new card under the
-        // selection is announced like a new selection.
+        // selection is announced like a new selection. Card slots are shared by the tasks, so a new
+        // task can put its card (the deck) under the slot left selected by the one before; right
+        // after a screen change that follows the screen's announcement instead of cutting it off.
         CardView card = CardDescriber.FindCardView(_selected);
         int cardId = card == null ? 0 : card.GetInstanceID();
         if (cardId != _lastCardId)
@@ -476,8 +478,9 @@ internal static class FocusAnnouncer
             {
                 _lastBoardState = null;
                 _watchedTexts = WatchedTexts(_selected);
+                bool settling = Time.frameCount <= _screenChangedFrame + SelectionGraceFrames + 1;
                 if (!Zones.ZoneNavigator.IsActive)
-                    ScreenReader.SayTransient(UiText.Describe(_selected));
+                    ScreenReader.SayTransient(UiText.Describe(_selected), interrupt: !settling);
             }
         }
 

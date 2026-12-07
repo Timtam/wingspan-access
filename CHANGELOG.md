@@ -13,6 +13,10 @@ release workflow turns that section into the next version and uses it as the rel
   ("Brown Shrike chosen. All cards chosen, Space confirms."), and the zone's name in zone 7 lists
   the chosen cards; in the row of chosen cards each one reads "selected". The hints say that Space
   confirms.
+- Drawing a card right after tucking one from your hand (the Snow Bunting's draw at the end of a
+  turn, "tuck a card, then draw one"): the hand stayed open over the deck and took Enter, so the
+  deck could not be drawn until the skip question was answered. The mod now closes the hand there
+  at once, and the deck's announcement no longer cuts off "Draw bird cards".
 
 ## [0.3.1] - 2026-12-01
 

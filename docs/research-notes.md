@@ -491,3 +491,17 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
   `ChooseCardsToTuckPanel.discardedBirdCardViews` of `maxNumberOfCards`, then `ChooseBirdsToTuckCardsBehind`
   (`ChooseBirdsToTuckCardsBehind_Panel._selectedBirds` of `_amount`). Pressing Next there with fewer
   cards than possible brings the warning "Du kannst noch immer Karten unter Vögel schieben".
+
+### Drawing after tucking from the hand (2026-12-07)
+
+- A player's report: after the Snow Bunting's `TuckACardFromHandToDrawACard_Decision` (a
+  `TuckCardsFromHand_Decision`; choosing the card commits it and calls `DrawCard()`), the
+  `DrawBirds_Decision` it opens did not draw on Enter until Space brought the skip question and "do
+  not skip" was chosen. Earlier in the same log the arrows in that `DrawBirds_Decision` went through
+  the hand's cards: the hand the tuck decision opened stays in card preview over the draw and takes
+  the input. The mod now closes it with the card preview button (`HandZone.CloseLeftoverHand`,
+  `HandFreeTasks`) and logs the hand's state when a `DrawBirds_Decision` opens
+  ("[Zone] hand over DrawBirds_Decision: ..."), not yet seen in a live game.
+- The card slots (`CardSlotSelectables`) are shared: the slot left selected by the tuck decision
+  shows the deck in the draw decision, so the focus announcer's "new card under the selection"
+  read the deck before the draw was ready and cut off its announcement.

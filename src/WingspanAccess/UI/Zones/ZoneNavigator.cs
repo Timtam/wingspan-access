@@ -117,6 +117,10 @@ internal static class ZoneNavigator
             return;
         }
 
+        // A hand left open over drawing (after tucking a card from it) is closed in zone 5, too.
+        if (_zone is not HandZone)
+            HandZone.CloseLeftoverHand(top, otherZoneOpen: true);
+
         if (_paused)
             return;
         if (_resumeFrame > 0 && Time.frameCount >= _resumeFrame)

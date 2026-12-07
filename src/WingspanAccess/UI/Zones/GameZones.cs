@@ -440,18 +440,44 @@ internal sealed class HandZone : Zone
     /// <summary>The closing did not work; no new try until the hand is closed or the task changes.</summary>
     private static bool _gaveUp;
 
+    /// <summary>The closing under way is over a task without the hand: no "hand closed" afterwards.</summary>
+    private static bool _closingSilently;
+
+    /// <summary>The task the hand's state was logged for last (see <see cref="HandFreeTasks"/>).</summary>
+    private static int _loggedHandFreeTask;
+
+    /// <summary>
+    /// Tasks that do not use the hand but can follow one that opened it in the same move: drawing the
+    /// card after tucking one from the hand (a Snow Bunting's turn-end draw, "tuck a card, then draw
+    /// one"). The hand stays open over them and keeps Enter and the arrows from the deck and the tray,
+    /// so it is closed at once.
+    /// </summary>
+    private static readonly HashSet<string> HandFreeTasks = new() { "DrawBirds_Decision" };
+
+    /// <summary>Frames a hand may stay open over a task without the hand before it is closed.</summary>
+    private const int HandFreeWait = 5;
+
     /// <summary>
     /// A card tried in a habitat it does not fit in brings up the game's error popup; the hand then
     /// stays open with the card chosen, and every habitat action tries to play that card again. While
     /// an action is chosen outside zone 7 the hand is closed again with the card preview button (the
-    /// way it was opened), once, and "hand closed" is said only when it worked. Not in the tutorial,
-    /// whose tasks open the hand themselves.
+    /// way it was opened), once, and "hand closed" is said only when it worked. A hand left open over a
+    /// task without the hand (<see cref="HandFreeTasks"/>) is closed the same way, silently, also while
+    /// another zone is open (<paramref name="otherZoneOpen"/>). Not in the tutorial, whose tasks open
+    /// the hand themselves.
     /// </summary>
-    public static void CloseLeftoverHand(GamepadScreen top)
+    public static void CloseLeftoverHand(GamepadScreen top, bool otherZoneOpen = false)
     {
         PlayerHandUI hand = Hand;
-        bool choosing = top != null && top.TryCast<ChooseAction_Decision>() != null;
+        bool handFree = top != null && HandFreeTasks.Contains(top.GetIl2CppType().Name);
+        bool choosing = !otherZoneOpen && top != null && top.TryCast<ChooseAction_Decision>() != null;
         bool open = hand != null && hand.IsInCardPreview;
+
+        if (handFree && top.GetInstanceID() != _loggedHandFreeTask)
+        {
+            _loggedHandFreeTask = top.GetInstanceID();
+            Plugin.Logger.LogInfo($"[Zone] hand over {top.GetIl2CppType().Name}: {State()}");
+        }
 
         if (_checkClosedFrame > 0)
         {
@@ -463,6 +489,10 @@ internal sealed class HandZone : Zone
                 Plugin.Logger.LogInfo("[Zone] the hand did not close");
                 _gaveUp = true;
             }
+            else if (_closingSilently)
+            {
+                Plugin.Logger.LogInfo("[Zone] the hand is closed");
+            }
             else
             {
                 ScreenReader.SayTransient(Loc.Get("zone.hand_closed"), interrupt: false);
@@ -471,7 +501,7 @@ internal sealed class HandZone : Zone
             return;
         }
 
-        if (!choosing || !open)
+        if (!(choosing || handFree) || !open)
         {
             _leftOpenSince = 0;
             _gaveUp = false;
@@ -488,10 +518,11 @@ internal sealed class HandZone : Zone
             return;
         }
 
-        if (Time.frameCount - _leftOpenSince < 45 || Object.FindObjectOfType<Tutorial.TutorialDriver>() != null)
+        if (Time.frameCount - _leftOpenSince < (handFree ? HandFreeWait : 45) || Object.FindObjectOfType<Tutorial.TutorialDriver>() != null)
             return;
         _leftOpenSince = 0;
-        Plugin.Logger.LogInfo("[Zone] closing the hand left open outside zone 7");
+        _closingSilently = handFree;
+        Plugin.Logger.LogInfo(handFree ? $"[Zone] closing the hand left open over {top.GetIl2CppType().Name}" : "[Zone] closing the hand left open outside zone 7");
         KeyboardBridge.Press(VirtualGamepad.Buttons.ToggleCardPreview);
         _checkClosedFrame = Time.frameCount + 20;
     }
