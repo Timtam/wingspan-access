@@ -473,3 +473,21 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
   the copyable birds (the tutorial: only `Wedge_tailed_Eagle_350`); `neighborPlayerType` is
   `PreviousPlayer` or `NextPlayer`. The flags `isBirdCopyingInProgress`, `powerCopied` and
   `changesCommited` are set while and after copying.
+
+### Choosing cards from the hand (2026-12-06)
+
+- A player's report: discarding at the end of a turn (`DiscardBirds_Decision`, after a Ruddy
+  Duck's "draw 2, discard 1 at the end of your turn") said nothing when Enter chose a card. Enter on
+  a hand card moves it out of `PlayerHandUI.cards` into the decision's `CardChoice` above the hand
+  (the game's selection moves to its `GamepadCardSlot`); Space confirms. The game shows the cards
+  left only as icons (`BirdsLeftToChoose`, the text "Übrige Karten:").
+- Where the choice is kept: `BaseSelectBird_Decision` (`DiscardBirds_Decision`, Automarazzi's
+  `SelectBirdToGiveToAPlayer_Decision`) `_cardsSelected` of `_amountToChoose`;
+  `TuckCardsFromHand_Decision` `cardsDiscarded` (bird card views) or `cardsFromHandToTuck` (ids) of
+  `amountToChoose` (`_showCanStillTuckCardsWarning`, "up to", exists only since game 1.8.1184; the
+  reference assemblies in `lib/interop` are from 1.8.1180, so the mod does not use it);
+  `BaseTuckCardsBehindBirds_Decision`
+  (flocks: `TuckCardsBehindBirdsInHabitat_Decision`) in `state` `ChooseCardsToTuck` its
+  `ChooseCardsToTuckPanel.discardedBirdCardViews` of `maxNumberOfCards`, then `ChooseBirdsToTuckCardsBehind`
+  (`ChooseBirdsToTuckCardsBehind_Panel._selectedBirds` of `_amount`). Pressing Next there with fewer
+  cards than possible brings the warning "Du kannst noch immer Karten unter Vögel schieben".

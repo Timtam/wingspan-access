@@ -394,10 +394,13 @@ internal sealed class HandZone : Zone
     {
         List<CardView> cards = Cards();
         int bonus = cards.Count(card => card.TryCast<BonusCardView>() != null);
-        if (bonus == 0)
-            return Loc.Count("zone.hand", cards.Count);
         // The bonus cards sit in the hand after the birds: "Hand: 2 Vogelkarten, 1 Bonuskarte".
-        return Loc.Get("zone.hand_parts", Loc.Count("game.bird_cards", cards.Count - bonus), Loc.Count("game.bonus_cards", bonus));
+        string title = bonus == 0
+            ? Loc.Count("zone.hand", cards.Count)
+            : Loc.Get("zone.hand_parts", Loc.Count("game.bird_cards", cards.Count - bonus), Loc.Count("game.bonus_cards", bonus));
+        // Cards chosen for a task (to discard or tuck) have left the hand for a row above it.
+        string chosen = Game.HandChoiceAnnouncer.ChosenNames();
+        return chosen == null ? title : UiText.JoinSentences(new[] { title, Loc.Get("draw.chosen", chosen) });
     }
 
     /// <summary>

@@ -5,6 +5,15 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Fixed
+
+- Choosing cards from your hand for a task (discarding at the end of a turn or for the forest's
+  trade, tucking cards under a bird or the birds of a flock) was silent: the chosen card just left
+  the hand. The mod now says how many cards to choose, which card was chosen or put back
+  ("Brown Shrike chosen. All cards chosen, Space confirms."), and the zone's name in zone 7 lists
+  the chosen cards; in the row of chosen cards each one reads "selected". The hints say that Space
+  confirms.
+
 ## [0.3.1] - 2026-12-01
 
 ### Fixed

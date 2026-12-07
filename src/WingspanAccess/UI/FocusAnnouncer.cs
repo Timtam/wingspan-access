@@ -149,6 +149,7 @@ internal static class FocusAnnouncer
         Game.EggDecisionAnnouncer.Tick(decision);
         Game.DrawAnnouncer.Tick(decision);
         Game.CopyPowerAnnouncer.Tick(decision);
+        Game.HandChoiceAnnouncer.Tick(decision);
         Game.SpecialPowersAnnouncer.Tick(decision);
         Game.DiscardAnnouncer.Tick(decision);
         Game.PowerProgressAnnouncer.Tick(decision);
