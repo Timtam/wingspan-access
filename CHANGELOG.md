@@ -5,6 +5,8 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+## [0.3.3] - 2026-12-13
+
 ### Added
 
 - Duet mode (Asia expansion): the duet map on the goal board can now be explored. Its spaces were
