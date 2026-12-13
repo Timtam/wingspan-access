@@ -50,7 +50,7 @@ The mod is unofficial and not affiliated with Monster Couch or Stonemaier Games.
   sorting and filters (food, nest, habitat, power, expansion, unlocked birds), where every icon has
   a name and each filter says how many birds it leaves.
 - **Expansions.** Games with all expansions (Europe, Oceania, Asia, bird packs) start and play,
-  including nectar; many expansion powers are still untested.
+  including nectar and the duet map of the duet mode; many expansion powers are still untested.
 
 ## Requirements
 
@@ -140,7 +140,7 @@ While the mod is running it replaces the game's own keyboard shortcuts. The mous
 | Escape | Back (gamepad B). Inside a zone: back to the game |
 | Backspace | Take the last picked food out again (paying for a bird, caching food on a bird) |
 | X | Context action (gamepad X), for example trade a card for food or reroll the birdfeeder |
-| G | Goal board. Up and Down read it line by line (one round, one nectar habitat, your points), Home and End jump, Left and Right switch between goals and nectar |
+| G | Goal board. Up and Down read it line by line (one round, one nectar habitat, your points), Home and End jump, Left and Right switch between goals and nectar. In a duet game it shows the duet map, see "Duet mode" |
 | O | Overview of the habitats |
 | I | Show the game's tooltips (gamepad right stick); F3 reads the description of the selected element |
 | H | Hide the interface and show it again (gamepad left stick) |
@@ -248,6 +248,32 @@ Announcements of the selected element, zones and information you asked for (F-ke
 
 In the play menu, "Your games" lists saved games with mode, round, turns left, players and when the
 game was started; Enter continues a game.
+
+### Duet mode
+
+In a duet game (two players, Asia expansion) the goal board shows the duet map. Each space shows a
+habitat and a bird trait (a nest, a food, a wingspan or a beak direction); some also give a bonus:
+an egg, a food or a card. When you play a bird, you put a duet token on a free space that matches
+it. At the end of the game your largest group of connected tokens scores.
+
+- After you play a bird the map opens. The mod says how many tokens you place and how many spaces
+  are available, then each player's tokens with their largest group and their tokens on the reset
+  space. G opens the map at any other time.
+- Left and Right move along a row, Up and Down to the nearest space in the row above or below, Home
+  and End to the ends of the row. The reset space lies above the first row; a token goes there when
+  no space on the map fits.
+- Each space says its habitat, trait and bonus, whose token is on it (or "available" or "free"), how
+  many of your tokens are next to it and its place, for example "Grassland, cavity nest, egg bonus,
+  available, next to one of your tokens, row 3, space 4". If a round goal counts the map's edge or
+  pairs of matching spaces, the spaces say "on the edge of the map" or "same symbols as row 2,
+  space 3".
+- Tab and Shift+Tab jump to the next or previous available space. While you only look at the map,
+  they jump between your own tokens.
+- Enter puts your token on the space under the cursor. On a space it cannot go on, the mod says so
+  and nothing happens.
+- The mod says on which space your token went, with its bonus, and where the other player or the
+  Automa put theirs. 0 reads the round goals, which count duet tokens; at the end of a round the
+  map opens with the finished round's goal and everyone's points.
 
 ### Playing online
 

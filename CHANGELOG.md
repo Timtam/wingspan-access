@@ -5,6 +5,23 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Added
+
+- Duet mode (Asia expansion): the duet map on the goal board can now be explored. Its spaces were
+  read as "slot17, button", and the arrow keys only switched between the map and the goals beside
+  it, so a token could only go on the space the game had picked. Now the arrow keys move over the
+  whole map: Left and Right along a row, Up and Down to the nearest space in the row above or below,
+  Home and End to the ends of a row; the reset space lies above the first row. Each space says its
+  habitat, bird trait and bonus ("Grassland, cavity nest, egg bonus"), whose token is on it or
+  whether your token can go there, how many of your tokens are next to it and its row and place.
+  When a round goal counts the map's edge or pairs of matching spaces, the spaces say that, too.
+  Tab jumps to the next space your token can go on, or to your next token when you only look at the
+  map. Enter places the token; on a space it cannot go on, the mod says so and keeps Enter from the
+  game. When the map opens, it says how many tokens to place, how many spaces are available and
+  each player's tokens with their largest group; at the end of a round it adds the finished round's
+  goal with everyone's points. The mod also says where your token went and where the other player
+  or the Automa put theirs. In German the mod now calls the tokens "Duellmarker", like the game.
+
 ### Fixed
 
 - Choosing a habitat for a power read every habitat as the power's instruction: for the Black

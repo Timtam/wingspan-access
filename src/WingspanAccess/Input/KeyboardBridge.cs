@@ -161,6 +161,14 @@ internal static class KeyboardBridge
 
         UI.SetupKeys.Tick(top);
 
+        // On the duet map the arrows, Home, End and Tab move over the map; Enter is held back where
+        // no token can go (see DuetMapKeys).
+        foreach (KeyCode key in UI.DuetMapKeys.Keys)
+        {
+            if (!Swallowed.Contains(key) && UnityEngine.Input.GetKeyDown(key) && UI.DuetMapKeys.TryKey(top, key))
+                Swallowed.Add(key);
+        }
+
         if (!UI.Zones.ZoneNavigator.IsActive && !Swallowed.Contains(KeyCode.UpArrow) && !Swallowed.Contains(KeyCode.DownArrow))
         {
             if (UnityEngine.Input.GetKeyDown(KeyCode.DownArrow) && UI.CardLineReader.TryRead(1))
@@ -169,7 +177,8 @@ internal static class KeyboardBridge
                 Swallowed.Add(KeyCode.UpArrow);
         }
         string topType = top == null ? null : top.GetIl2CppType().Name;
-        bool paging = topType != null && PagingScreens.ContainsKey(topType);
+        bool duetMap = UI.DuetMapKeys.TakesArrows(top);
+        bool paging = topType != null && PagingScreens.ContainsKey(topType) && !duetMap;
 
         // A modifier pressed and released within one frame (fast typing, synthetic input) still counts.
         bool shift = Modifier(KeyCode.LeftShift) || Modifier(KeyCode.RightShift);
@@ -231,7 +240,7 @@ internal static class KeyboardBridge
         }
 
         float x;
-        if (zone)
+        if (zone || duetMap)
         {
             x = 0f;
         }

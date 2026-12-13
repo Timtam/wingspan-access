@@ -32,7 +32,8 @@ internal static class GoalMatDescriber
     /// </summary>
     public static List<string> Lines(GamepadScreen screen, bool withTotals = true)
     {
-        if (screen.GetIl2CppType().Name != ScreenType)
+        // A duet game's board shows the duet map instead (see DuetMapKeys).
+        if (screen.GetIl2CppType().Name != ScreenType || DuetMapKeys.IsDuetBoard(screen))
             return null;
         Transform flow = screen.transform.Find("StandardFlow");
         if (flow == null)

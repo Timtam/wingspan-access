@@ -518,3 +518,37 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
   `MoveBirdToOtherPlayerHabitatDrawCards_Decision` (`_chooseForestToggle` and so on, `_targetPlayer`,
   `_sendToAutomaToggle` in Automa games) choose a habitat with toggles too. `HabitatToggleDescriber`
   names the toggles of all three by their habitat; the two move decisions are not in any log yet.
+
+### Duet mode (2026-12-13)
+
+- A player's report from a duet game against the Automa. Playing a bird opens
+  `PlaceTokenOnDuetMap_Decision` and the goal board over it (stack
+  `[PlaceTokenOnDuetMap_Decision, GoalAndNectarMat_Screen]`). The board shows `DuetFlow` instead
+  of `StandardFlow`: `DuetFlow/Map/Row1` to `RowN` hold the spaces (`slot17`), and
+  `DuetFlow/Goal_Panel/ResetSpaceLargestGroupContainer` holds the reset space
+  (`ResetSpace/SpareTokensButton`) and "Markiere deine Gruppe" (`LargestGroupOfTokens`).
+- The spaces are `DuetSlot_UI` (`Id`, `_button`) in `DuetMap_Screen._slots`
+  (`GoalAndNectarMat_Screen.DuetMapScreen`); the reset space is
+  `DuetMap_Screen._spareTokensButton._rerollTokenButton`. The game's own navigation only reaches the
+  spaces a token can go on, and PreviewPlayerLeft/Right (Left/Right on the goal board) only switch
+  between the map and the goal panel (`DuetGoalsFlowController.SwitchFocus`). So the player could
+  only place on the space the game selected. Enter on a space places the token at once.
+- The rules model: `GameState.IsDuet`, `GameState.DuetMapState` with `Slots` (`DuetSlot`: `Id`,
+  `P_PlayerId`, `Neighbours`, `Data`) and `RerollSlots` (`RerollSlot.P_TokensCounter`, the tokens
+  on the reset space; `GetRerollSlotForPlayer`). `DuetSlotData` has `Habitat`, `SlotType`
+  (Nest, Food, Wingspan, Beak) with `NestType`, `FoodType`, `WingspanType`, `BeakDirection`, and
+  `BonusType` (None, Egg, Food, Card). The decision has `_numberOfTokens`, `PlacedTokensCount`,
+  `_availableSlots`, `_chosenSlots` (some birds place 2 tokens, `UI/BirdPower/Duet2Tokens`).
+- The map's rows come from the UI (the `RowN` parents ordered by height, spaces by x). The round
+  goals `Tokens_in_any_one_horizontal_row_38` and `Horizontal_rows_with_al_least_one_token_39`
+  have a `SlotsInRow` property; that the UI rows match the goals' rows is not checked yet.
+- The edge goals (`Tokens_on_edge_of_map_41`, `Tokens_not_on_edge_of_map_40`) have a
+  `MaxNeighbourCount`; the mod counts a space as on the edge when it has fewer neighbours than the
+  spaces with the most. The pairs goal (`Tokens_on_pairs_of_matching_symbols_44`) has
+  `CheckIfSlotsMatch(slot1, slot2)`, which the mod uses for the neighbours of a space.
+- At a round's end the board opens on its own (stack `[GoalAndNectarMat_Screen]`, after
+  `OnRoundFinished`); `GameState.P_RoundsCounter` is then the finished round.
+- The game's German term is "Duellmarker" (`UI/Endgame/DuetTokens`); the reset space is the
+  „Auffrischen“-Feld (`UI/Duet/TokensOnResetSpace/Header`).
+- `DuetMapKeys` (keys, opening, space texts) and `DuetMapReader` (model, own placements) are not
+  tested in a game yet.

@@ -31,6 +31,14 @@ internal static class Screens
         return null;
     }
 
+    /// <summary>The number of screens on the stack.</summary>
+    public static int Count()
+    {
+        GamepadController controller = GamepadController.I;
+        AlmostStack<GamepadScreen> stack = controller == null ? null : controller.screenStack;
+        return stack?.items?.Count ?? 0;
+    }
+
     /// <summary>Whether the screen with this instance id is on the stack, on top or under others.</summary>
     public static bool Contains(int instanceId)
     {

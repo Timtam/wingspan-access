@@ -131,12 +131,14 @@ internal static class FocusAnnouncer
         WatchPopupTexts(top);
         DecisionAnnouncer.Tick(top);
         GoalMatDescriber.Tick(top);
+        DuetMapKeys.Tick(top);
         GameEndDescriber.Tick(top);
         NewsDescriber.Tick(top);
         AtlasDescriber.Tick(top);
         Game.GameStateCache.Update(top);
         Game.ActionAnnouncer.Tick(top);
         Game.OpponentWatcher.Tick();
+        Game.DuetMapReader.Tick();
         Game.OnlineTimerWatcher.Tick();
 
         // Tutorial hint bubbles lie over the decision they explain (the payment proposal, the picked
@@ -161,6 +163,7 @@ internal static class FocusAnnouncer
     {
         _startedAt = Time.realtimeSinceStartup;
         Game.OpponentWatcher.Reset();
+        Game.DuetMapReader.Reset();
         Plugin.Logger.LogInfo("[Focus] starting a game");
     }
 
@@ -176,6 +179,10 @@ internal static class FocusAnnouncer
     /// <summary>Screen name; for popups also the texts that are not part of a button; then an optional key hint.</summary>
     public static string DescribeScreen(GamepadScreen screen)
     {
+        string duet = DuetMapKeys.Opening(screen);
+        if (duet != null)
+            return duet;
+
         string typeName = screen.GetIl2CppType().Name;
         string name = UiText.ScreenName(screen);
         var parts = new List<string> { name };
@@ -383,6 +390,13 @@ internal static class FocusAnnouncer
         if (Zones.ZoneNavigator.IsActive)
         {
             Plugin.Logger.LogInfo($"[Focus] (zone) {UiText.PathOf(selected)}");
+            return;
+        }
+
+        // On the duet map the map's cursor is read instead; the game's selection follows it.
+        if (DuetMapKeys.TakesArrows(top))
+        {
+            Plugin.Logger.LogInfo($"[Focus] (duet map) {UiText.PathOf(selected)}");
             return;
         }
 

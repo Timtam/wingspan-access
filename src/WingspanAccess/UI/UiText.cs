@@ -23,7 +23,8 @@ internal static class UiText
         try
         {
             // The starting choice is one list: its cards, food and switch read alike (see SetupKeys).
-            string row = SetupKeys.Describe(target);
+            // The duet map's spaces say their own place on the map (see DuetMapKeys).
+            string row = SetupKeys.Describe(target) ?? DuetMapKeys.Describe(target);
             if (row != null)
                 return row;
 

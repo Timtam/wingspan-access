@@ -66,6 +66,14 @@ internal static class ScreenReaderCommands
             return;
         }
 
+        // The duet map's texts are icons and counters; its summary says what they show.
+        string duet = DuetMapKeys.Opening(top);
+        if (duet != null)
+        {
+            ScreenReader.SayTransient(duet);
+            return;
+        }
+
         var parts = new List<string> { UiText.ScreenName(top) };
         string board = GoalMatDescriber.Describe(top) ?? GameEndDescriber.Describe(top);
         if (board != null)

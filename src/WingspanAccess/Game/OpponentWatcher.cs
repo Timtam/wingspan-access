@@ -27,6 +27,10 @@ internal static class OpponentWatcher
         public int AutomaFaceDown;
         public int AutomaEggs;
         public int AutomaHoard;
+
+        /// <summary>Duet mode: the spaces of the duet map with the player's tokens, and the tokens on the refresh space.</summary>
+        public readonly List<int> DuetSpaces = new();
+        public int DuetSpare;
     }
 
     private static readonly Dictionary<string, Snapshot> Snapshots = new();
@@ -238,6 +242,12 @@ internal static class OpponentWatcher
             snapshot.AutomaHoard = automa.HoardTokensCount;
         }
 
+        if (DuetMapReader.IsDuet)
+        {
+            snapshot.DuetSpaces.AddRange(DuetMapReader.SpacesOf(player.ID));
+            snapshot.DuetSpare = DuetMapReader.Spare(player.ID);
+        }
+
         return snapshot;
     }
 
@@ -263,6 +273,15 @@ internal static class OpponentWatcher
         AddDelta(parts, after.AutomaFaceDown - before.AutomaFaceDown, "automa.face_down");
         AddDelta(parts, after.AutomaEggs - before.AutomaEggs, "opponent.eggs");
         AddDelta(parts, after.AutomaHoard - before.AutomaHoard, "automa.hoard");
+
+        // Duet mode: where the tokens went (with a space's bonus, which explains an egg or a card more).
+        foreach (int space in after.DuetSpaces)
+        {
+            if (!before.DuetSpaces.Contains(space))
+                parts.Add(Loc.Get("opponent.duet_token", DuetMapReader.SpaceText(space)));
+        }
+
+        AddDelta(parts, after.DuetSpare - before.DuetSpare, "opponent.duet_spare");
 
         AddDelta(parts, after.Eggs - before.Eggs, "opponent.eggs");
         AddDelta(parts, after.Cached - before.Cached, "opponent.cached");
