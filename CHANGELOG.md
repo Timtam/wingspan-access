@@ -5,6 +5,15 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Fixed
+
+- Choosing a habitat for a power read every habitat as the power's instruction: for the Black
+  Redstart's round-end power ("choose a habitat with no eggs, lay 1 egg on each bird in that
+  habitat") each habitat said "Choose a habitat with no eggs ..., not selected". Each habitat now
+  says its name and the eggs it would get, with the birds they go on ("Forest, 2 eggs: Azure Tit,
+  Black Redstart"), and the screen explains its keys. Moving a bird to another habitat, on your
+  board or a neighbour's, names the habitats as well, with the birds already there.
+
 ## [0.3.2] - 2026-12-07
 
 ### Fixed

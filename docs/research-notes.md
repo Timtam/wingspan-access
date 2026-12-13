@@ -505,3 +505,16 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
 - The card slots (`CardSlotSelectables`) are shared: the slot left selected by the tuck decision
   shows the deck in the draw decision, so the focus announcer's "new card under the selection"
   read the deck before the draw was ready and cut off its announcement.
+
+### Choosing a habitat for a power (2026-12-10)
+
+- A player's report: the Black Redstart's round-end power ("choose a habitat with no eggs, lay 1
+  egg on each bird in that habitat") opens `ChooseHabitatWithNoEggsAndLayEggOnEachBird_Decision`.
+  Its habitat toggles (objects `ChooseHabitat/Toggle_Forest` and `Toggle_Wetland` in the log;
+  fields `ToggleForest`, `ToggleGrassland`, `ToggleWetland`) have no text, so the focus took the
+  decision's instruction above them. Only the habitats without eggs were interactable; Enter on one
+  selected it and committed the decision at once.
+- `MoveBirdToOtherHabitat_Decision` (the same toggle fields, `_bird`, `_fromHabitat`) and
+  `MoveBirdToOtherPlayerHabitatDrawCards_Decision` (`_chooseForestToggle` and so on, `_targetPlayer`,
+  `_sendToAutomaToggle` in Automa games) choose a habitat with toggles too. `HabitatToggleDescriber`
+  names the toggles of all three by their habitat; the two move decisions are not in any log yet.

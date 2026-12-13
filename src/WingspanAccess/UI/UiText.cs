@@ -28,7 +28,8 @@ internal static class UiText
                 return row;
 
             string special = SetupDescriber.Describe(target) ?? OverviewDescriber.Describe(target) ?? CardDescriber.Describe(target) ??
-                SaveDescriber.Describe(target) ?? NewsDescriber.Describe(target) ?? FoodToggleDescriber.Describe(target);
+                SaveDescriber.Describe(target) ?? NewsDescriber.Describe(target) ?? FoodToggleDescriber.Describe(target) ??
+                HabitatToggleDescriber.Describe(target);
             if (special != null)
             {
                 string cardPosition = Position(target);
