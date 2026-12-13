@@ -5,6 +5,8 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-13
+
 ### Added
 
 - Duet mode (Asia expansion) is now supported. Together with the duet map from 0.3.3, a duet game
