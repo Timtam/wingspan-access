@@ -299,8 +299,8 @@ internal static class DuetMapReader
     public static void Reset() => _own = null;
 
     /// <summary>
-    /// Says where your own duet token went once the game has placed it (after choosing its space,
-    /// or on the refresh space), with the bonus the space gives.
+    /// Says where your own duet token went once the game has placed it (on a space of the map or on
+    /// the refresh space), with the bonus the space gives.
     /// </summary>
     public static void Tick()
     {
@@ -314,6 +314,12 @@ internal static class DuetMapReader
             _own = null;
             return;
         }
+
+        // While the spaces are chosen the model already shows the tokens and drops them again when a
+        // choice is taken back; they are placed when Space confirms and the map closes.
+        if (UI.Screens.Find<PlaceTokenOnDuetMap_Decision>() != null &&
+            UI.Screens.Find<View.UI.Game.Windows.Goals.GoalAndNectarMat_Screen>() != null)
+            return;
 
         try
         {

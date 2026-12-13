@@ -550,5 +550,14 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
   `OnRoundFinished`); `GameState.P_RoundsCounter` is then the finished round.
 - The game's German term is "Duellmarker" (`UI/Endgame/DuetTokens`); the reset space is the
   „Auffrischen“-Feld (`UI/Duet/TokensOnResetSpace/Header`).
-- `DuetMapKeys` (keys, opening, space texts) and `DuetMapReader` (model, own placements) are not
-  tested in a game yet.
+- Placing (seen 2026-12-13 in a duet game against an AI): Enter (A) on a space calls `OnSlotClick`,
+  which toggles the space in `_chosenSlots`; `PlacedTokensCount` counts the chosen ones, and the
+  model's slot shows the token (`P_PlayerId`) at once and drops it when the choice is taken back.
+  The decision ends through the Next button (`SetNextButton`, `OnFinish`), most likely with Space
+  (the board's own `GamepadAccept`; the log does not show keys). With fewer tokens than allowed the
+  game asks to skip (`ShowSkipWarning`, `SkipPower_Popup`: "Du kannst noch einen Duellmarker
+  platzieren ..."); "Nicht überspringen" brought the map back with the choice cleared. With a space
+  chosen, the reset space stopped being interactable.
+- Tested in that game: moving over the map, the space texts, the edge, the reset space and placing
+  a token. Not tested yet: what Enter says after choosing, the round end, two-token birds and the
+  opponent's tokens.

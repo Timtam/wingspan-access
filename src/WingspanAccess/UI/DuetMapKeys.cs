@@ -17,7 +17,8 @@ namespace WingspanAccess.UI;
 /// refresh space lies above the first row); Home and End go to the ends of the row; Tab and
 /// Shift+Tab jump to the next space a token can go on, or else to your next token. Each space is
 /// read with its symbols, its token and its place. While a token is placed, a space it can go on is
-/// also selected in the game, so Enter puts the token there; on other spaces Enter is held back.
+/// also selected in the game, so Enter chooses it (Enter again takes the choice back) and Space
+/// confirms; on other spaces Enter is held back.
 /// </summary>
 internal static class DuetMapKeys
 {
@@ -60,8 +61,14 @@ internal static class DuetMapKeys
     private static int _screenId;
     private static int _announceFrame = -1;
 
-    /// <summary>The frame after Enter placed a token when the map, if still open, says what is left to place.</summary>
-    private static int _placedFrame = -1;
+    /// <summary>
+    /// The space Enter went to the game on, whether it was chosen then and the tokens on the refresh
+    /// space then: some frames later the map says what Enter did (the game toggles the choice).
+    /// </summary>
+    private static int _pressedSpace;
+    private static bool _wasChosen;
+    private static int _spareBefore;
+    private static int _pressedFrame = -1;
 
     /// <summary>Whether the goal board shows the duet map (the goal board of a duet game).</summary>
     public static bool IsDuetBoard(GamepadScreen screen) =>
@@ -124,7 +131,7 @@ internal static class DuetMapKeys
         {
             if (!IsDuetBoard(top))
                 _screenId = 0;
-            _placedFrame = -1;
+            _pressedFrame = -1;
             return;
         }
 
@@ -132,17 +139,16 @@ internal static class DuetMapKeys
         {
             _screenId = top.GetInstanceID();
             _announceFrame = Time.frameCount + SettleFrames;
-            _placedFrame = -1;
+            _pressedFrame = -1;
             return;
         }
 
         PlaceTokenOnDuetMap_Decision decision = Screens.Find<PlaceTokenOnDuetMap_Decision>();
-        if (_placedFrame >= 0 && Time.frameCount >= _placedFrame)
+        if (_pressedFrame >= 0 && Time.frameCount >= _pressedFrame)
         {
-            _placedFrame = -1;
-            // A bird that places two tokens keeps the map open after the first.
-            if (decision != null && decision._numberOfTokens - decision.PlacedTokensCount > 0)
-                ScreenReader.SayTransient(Placement(decision), interrupt: false);
+            _pressedFrame = -1;
+            if (decision != null)
+                SayChoice(decision, Find(_pressedSpace));
         }
 
         if (_announceFrame < 0 || Time.frameCount < _announceFrame)
@@ -211,7 +217,8 @@ internal static class DuetMapKeys
 
     /// <summary>
     /// Enter while a token is placed: on a space it can go on, the game gets it (the cursor selected
-    /// that space); elsewhere it is held back, or the token would go on the game's selection instead.
+    /// that space) and chooses the space or takes the choice back; elsewhere it is held back, or the
+    /// game would choose its own selection instead.
     /// </summary>
     private static bool HoldEnter(PlaceTokenOnDuetMap_Decision decision)
     {
@@ -221,12 +228,46 @@ internal static class DuetMapKeys
         if (Choosable(space, decision))
         {
             Select(space);
-            _placedFrame = Time.frameCount + SettleFrames;
+            _pressedSpace = space.Id;
+            _wasChosen = IsChosen(space, decision);
+            _spareBefore = decision._spareTokensCount;
+            _pressedFrame = Time.frameCount + SettleFrames;
             return false;
         }
 
-        ScreenReader.SayTransient(Loc.Get("duet.not_here"));
+        // With every token chosen, the other spaces stop taking one until a choice is taken back.
+        bool allChosen = decision._numberOfTokens - decision.PlacedTokensCount <= 0;
+        bool couldGo = space.Id == RefreshSpace || Contains(decision._availableSlots, space.Id);
+        ScreenReader.SayTransient(Loc.Get(allChosen && couldGo ? "duet.all_chosen" : "duet.not_here"));
         return true;
+    }
+
+    /// <summary>Whether the token being placed goes on the space (for the refresh space: on it at least once).</summary>
+    private static bool IsChosen(Space space, PlaceTokenOnDuetMap_Decision decision) =>
+        space.Id == RefreshSpace ? decision._spareTokensCount > 0 : Contains(decision._chosenSlots, space.Id);
+
+    /// <summary>
+    /// What Enter did: "Reihe 2, Feld 3 gewählt. Leertaste bestätigt." or "... abgewählt. Setze 1
+    /// Duellmarker." The game only places the tokens when Space confirms.
+    /// </summary>
+    private static void SayChoice(PlaceTokenOnDuetMap_Decision decision, Space space)
+    {
+        if (space == null)
+            return;
+
+        string name = space.Id == RefreshSpace ? Loc.Get("duet.refresh_space") : Loc.Get("duet.place", space.Row, space.Column);
+        bool chosen = space.Id == RefreshSpace
+            ? decision._spareTokensCount > _spareBefore || (decision._spareTokensCount == _spareBefore && _wasChosen)
+            : Contains(decision._chosenSlots, space.Id);
+        var parts = new List<string>();
+        if (chosen != _wasChosen || (space.Id == RefreshSpace && decision._spareTokensCount != _spareBefore))
+            parts.Add(Loc.Get(chosen ? "duet.picked" : "duet.unpicked", name));
+        int left = decision._numberOfTokens - decision.PlacedTokensCount;
+        parts.Add(left > 0 ? Loc.Count("duet.to_place", left) : Loc.Get("duet.confirm"));
+
+        string text = UiText.JoinSentences(parts);
+        Plugin.Logger.LogInfo($"[Duet] after Enter: {text} (chosen {chosen}, before {_wasChosen}, spare {_spareBefore} -> {decision._spareTokensCount})");
+        ScreenReader.SayTransient(text);
     }
 
     /// <summary>The space the board is described as when a control of it is selected (F3).</summary>
@@ -450,6 +491,8 @@ internal static class DuetMapKeys
         if (space.Id == RefreshSpace)
         {
             string refresh = Loc.Get("duet.refresh", DuetMapReader.SpareStandings());
+            if (decision != null && decision._spareTokensCount > 0)
+                return $"{refresh}, {Loc.Get("duet.chosen")}";
             return choosable ? $"{refresh}, {Loc.Get("duet.choosable")}" : refresh;
         }
 

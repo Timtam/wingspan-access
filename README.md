@@ -269,8 +269,8 @@ it. At the end of the game your largest group of connected tokens scores.
   space 3".
 - Tab and Shift+Tab jump to the next or previous available space. While you only look at the map,
   they jump between your own tokens.
-- Enter puts your token on the space under the cursor. On a space it cannot go on, the mod says so
-  and nothing happens.
+- Enter chooses the space under the cursor for your token, Enter on it again takes the choice back,
+  and Space confirms. On a space the token cannot go on, the mod says so and nothing happens.
 - The mod says on which space your token went, with its bonus, and where the other player or the
   Automa put theirs. 0 reads the round goals, which count duet tokens; at the end of a round the
   map opens with the finished round's goal and everyone's points.

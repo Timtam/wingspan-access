@@ -5,6 +5,22 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Added
+
+- Duet mode (Asia expansion) is now supported. Together with the duet map from 0.3.3, a duet game
+  can be played with the keyboard: explore the map, choose and confirm the spaces for your duet
+  tokens, hear where the other player or the Automa put theirs, and read the duet round goals with
+  0. See "Duet mode" in the README.
+
+### Fixed
+
+- Duet map: Enter only chooses a space for your duet token (pressing it again takes the choice
+  back), and Space confirms. The hint said that Enter placed the token, and "Your duet token: ..."
+  was said as soon as a space was chosen, so the token seemed placed while the game still waited.
+  After Enter the mod now says "row 2, space 3 chosen. Space confirms." or that the choice was
+  taken back, the hint names Space, and "Your duet token" follows once you confirm. Enter on
+  another space while all tokens are chosen says how to change the choice.
+
 ## [0.3.3] - 2026-12-13
 
 ### Added
