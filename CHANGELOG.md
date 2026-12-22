@@ -5,6 +5,8 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-22
+
 ### Fixed
 
 - Enter did nothing on a die in the birdfeeder (reported from tutorial chapter 3) while the mouse
