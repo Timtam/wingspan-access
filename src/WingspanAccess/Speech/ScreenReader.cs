@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -16,6 +17,11 @@ internal static class ScreenReader
     private static ManualLogSource _log;
     private static IntPtr _context;
     private static IntPtr _backend;
+    private static readonly OutputState SpeechOutput = new("speech");
+    private static readonly OutputState BrailleOutput = new("braille");
+
+    /// <summary>Whether the backend may take braille; the first message shows it.</summary>
+    private static bool _hasBraille = true;
 
     public static string BackendName { get; private set; } = "none";
 
@@ -69,9 +75,46 @@ internal static class ScreenReader
         if (_backend == IntPtr.Zero)
             return;
 
-        int error = PrismNative.prism_backend_output(_backend, Encoding.UTF8.GetBytes(text + "\0"), interrupt);
-        if (error != 0)
-            _log?.LogWarning($"Prism output failed: {ErrorString(error)} ({error})");
+        // Speech and braille on their own, not with prism_backend_output: that one stops at the first
+        // error and does not tell which of the two failed.
+        byte[] utf8Text = Encoding.UTF8.GetBytes(text + "\0");
+        SpeechOutput.Report(PrismNative.prism_backend_speak(_backend, utf8Text, interrupt));
+        if (!_hasBraille)
+            return;
+        int error = PrismNative.prism_backend_braille(_backend, utf8Text);
+        if (error == PrismNative.NotImplemented)
+            _hasBraille = false;
+        else
+            BrailleOutput.Report(error);
+    }
+
+    /// <summary>
+    /// The state of speech or braille output. The log says when it starts to fail (once per error) and
+    /// when it works again, not every message that failed.
+    /// </summary>
+    private sealed class OutputState
+    {
+        private readonly string _name;
+        private readonly HashSet<int> _logged = new();
+        private int _failures;
+
+        public OutputState(string name) => _name = name;
+
+        public void Report(int error)
+        {
+            if (error == 0)
+            {
+                if (_failures > 0)
+                    _log?.LogInfo($"Prism {_name} output works again after {_failures} failed messages");
+                _failures = 0;
+                _logged.Clear();
+                return;
+            }
+
+            _failures++;
+            if (_logged.Add(error))
+                _log?.LogWarning($"Prism {_name} output failed: {ErrorString(error)} ({error}); not logged again until it works");
+        }
     }
 
     /// <summary>Speaks something that is not kept in the message history (focus, information asked for).</summary>

@@ -17,6 +17,15 @@ release workflow turns that section into the next version and uses it as the rel
   acted on that card. The card is now read out. In the hand, the arrow keys go on from there; in any
   other zone, your next key press goes back to the item you were on.
 
+### Changed
+
+- Speech and braille now go to the screen reader separately, so an error in one of them no longer
+  stops the other. The log names the one that failed, once instead of after every message.
+- Prism, the library behind speech and braille, is now version 1.0.0-rc1. It should find NVDA under
+  Wine and Proton as well; the old version never did without changes to Wine or `prism.dll`. With
+  JAWS, the beginning of a long text should appear on the braille display; before, JAWS dropped
+  such texts.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added

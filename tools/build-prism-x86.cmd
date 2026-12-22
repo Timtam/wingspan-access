@@ -3,10 +3,11 @@ rem Builds Prism (https://github.com/ethindp/prism) as a 32-bit DLL for the 32-b
 rem Output: third_party\prism\x86\prism.dll
 rem Requirements: Visual Studio 2022+ with C++ workload, CMake, Ninja, Git.
 setlocal
-set PRISM_TAG=v0.18.3
+set PRISM_TAG=v1.0.0-rc1
 set ROOT=%~dp0..
-set SRC=%ROOT%\third_party\prism-src
-set BLD=%ROOT%\third_party\prism-build-x86
+rem The folder names hold the version, so that a new version is never built from an old clone.
+set SRC=%ROOT%\third_party\prism-src-%PRISM_TAG%
+set BLD=%ROOT%\third_party\prism-build-x86-%PRISM_TAG%
 set OUT=%ROOT%\third_party\prism\x86
 
 for /f "usebackq tokens=*" %%i in (`"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set VSDIR=%%i

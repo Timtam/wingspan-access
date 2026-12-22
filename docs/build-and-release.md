@@ -28,9 +28,14 @@ are in the README.
 
 ## Prism
 
-Prism releases have no 32-bit build. `tools/build-prism-x86.cmd` builds v0.18.3 with the Visual
+Prism releases have no 32-bit build. `tools/build-prism-x86.cmd` builds v1.0.0-rc1 with the Visual
 Studio x86 tools, CMake and Ninja. The workflows cache `third_party/prism/x86`, keyed on that
 script, so it is built only when the script changes.
+
+For another version, change `PRISM_TAG` in that script, the license URL in `tools/package.ps1`, the
+version in `packaging/THIRD-PARTY-NOTICES.txt`, and `packaging/PRISM-NOTICES.txt` (Prism's `NOTICE`
+file and the texts from its `LICENSES` folder). An existing `third_party/prism/x86/prism.dll` stays
+in use until you run the script again.
 
 ## Release packages
 
@@ -42,8 +47,8 @@ script, so it is built only when the script changes.
   `dotnet/` and `BepInEx/core/` from BepInEx (without its changelog), `BepInEx/config/BepInEx.cfg`
   from `packaging/`, and `BepInEx/plugins/WingspanAccess/` with the mod, `prism.dll` (checked to be
   x86), the installer, `README.txt`, `LICENSE.txt` (the project's GPL, from `LICENSE`),
-  `THIRD-PARTY-NOTICES.txt` and the license texts of BepInEx and Prism (downloaded once to
-  `third_party/licenses`).
+  `THIRD-PARTY-NOTICES.txt`, `PRISM-NOTICES.txt` and the license texts of BepInEx and Prism
+  (downloaded once to `third_party/licenses`).
 - `dist/WingspanAccessInstaller.exe`, always with this name, so that
   `releases/latest/download/WingspanAccessInstaller.exe` is the newest installer.
 - `dist/SHA256SUMS.txt`.

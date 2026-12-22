@@ -602,3 +602,35 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
   hand card is selected: the virtual controller has no button pictures. Harmless.
 - Reading session logs: the last 18 lines are `NullReferenceException` in sessions without problems,
   too; they come when the game closes.
+
+### Speech under Wine (2026-12-22)
+
+- The same report came from Wine 11.0. The mod had found "NVDA", but Prism 0.18.3 returned "Internal
+  backend error (9)" for every message, although the player could follow them.
+- `prism_backend_output` of the NVDA backend is `speak` (`cancelSpeech` when interrupting, then
+  `speakText`) followed by `braille` (`brailleMessage`); each failure gives the same error 9.
+  Messages that do not interrupt failed as well, so it is not `cancelSpeech`. As the speech arrived,
+  `brailleMessage` is the likely one. That is inferred: the log could not tell.
+- `ScreenReader.Say` now calls `prism_backend_speak` and `prism_backend_braille` on its own, and logs
+  `Prism speech output failed` or `Prism braille output failed` once until it works again. In 0.18.3
+  `output` does the same two calls for NVDA, JAWS, ZDSR, System Access and Window-Eyes, and only
+  `speak` for backends without braille (their `braille` returns "not implemented", 3). PC-Talker asks
+  for a braille display first; there the error is logged once.
+- Prism 0.18.3 and 0.18.4 cannot find NVDA under an unmodified Wine: they need `RpcMgmtInqIfIds`,
+  which is a stub there (Wine 11.0 and master). So the player's Wine or `prism.dll` must have been
+  changed. An update of the mod replaces a changed `prism.dll`.
+- The mod therefore moved to Prism 1.0.0-rc1 (2026-12-19), which falls back to `testIfRunning`. It
+  makes the same `brailleMessage` call, so the player's error 9 may stay. With 0.18.3,
+  `prism_backend_get_features` could also take the game down (OneCore under Wine, Prism issue 200).
+- Other changes since 0.18.3 that matter here: a lost NVDA gives "backend not available" instead of
+  error 9; JAWS gets the first 238 characters of a long text in braille (it drops script calls over
+  255 characters); SAPI and OneCore play their audio in a new way; Dolphin is new; UIA (Narrator) has
+  to be asked for by name, but OneCore came before it in 0.18.3 as well.
+- Tested as a 32-bit DLL outside the game (2026-12-22): NVDA takes speech and braille, with and
+  without interrupting; OneCore and SAPI speak; without a screen reader (own desktop, so that NVDA is
+  out of reach) `create_best` picks OneCore, as 0.18.3 did.
+- Tested in the game with NVDA (2026-12-22): about 380 messages without an error for speech or
+  braille. Not tested: JAWS and Wine.
+- Prism's documentation says that its NVDA connection does not come back after NVDA restarts, and that
+  the backend should be created again then. The code for this is the same as in 0.18.3; the mod does
+  not do that. Still to be tried: restarting NVDA while the game runs.

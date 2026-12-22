@@ -61,7 +61,7 @@ $licenseSources = [ordered]@{
         'https://raw.githubusercontent.com/BepInEx/BepInEx/dbc82f05b8ea34833de5b6a723eb60dd8398e0b1/LICENSE',
         'https://raw.githubusercontent.com/BepInEx/BepInEx/master/LICENSE')
     'LICENSE-Prism.txt'   = @(
-        'https://raw.githubusercontent.com/ethindp/prism/v0.18.3/LICENSE',
+        'https://raw.githubusercontent.com/ethindp/prism/v1.0.0-rc1/LICENSE',
         'https://raw.githubusercontent.com/ethindp/prism/master/LICENSE')
 }
 foreach ($name in $licenseSources.Keys) {
@@ -101,7 +101,7 @@ Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination (Join-Path $plug
 Copy-Item -Path (Join-Path $licenses '*') -Destination $pluginDir
 
 $projectUrl = if ($RepositorySlug) { "https://github.com/$RepositorySlug" } else { 'see the README of the source code' }
-foreach ($template in 'README.txt', 'THIRD-PARTY-NOTICES.txt') {
+foreach ($template in 'README.txt', 'THIRD-PARTY-NOTICES.txt', 'PRISM-NOTICES.txt') {
     $text = [System.IO.File]::ReadAllText((Join-Path $root "packaging\$template"))
     $text = $text.Replace('{VERSION}', $version).Replace('{PROJECT_URL}', $projectUrl)
     $text = $text -replace "`r?`n", "`r`n"
