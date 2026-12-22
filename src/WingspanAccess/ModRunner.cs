@@ -35,6 +35,7 @@ internal static class ModRunner
             }
 
             InputDiagnostics.DumpOnce();
+            MouseUse.Tick();
             VirtualGamepad.EnsureCreated();
             if (VirtualGamepad.IsActive)
                 KeyboardBridge.Tick();

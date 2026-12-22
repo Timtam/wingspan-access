@@ -89,7 +89,8 @@ The console ports left a complete gamepad UI in the PC build. That is the main h
   `BepInEx-Unity.IL2CPP-win-x86`.
 - MelonLoader 0.7.2 (Mar 2026) bundles Cpp2IL pre-release.21. Version 0.7.3 (May 2026) ships
   `MelonLoader.x86.zip`.
-- Prism v0.18.3 (2026-09-30), MPL-2.0:
+- Prism v0.18.3 (2026-09-30), MPL-2.0 (since 2026-12-22 the mod uses v1.0.0-rc1, see "Speech under
+  Wine"):
   - Windows backends: NVDA, JAWS, SAPI, OneCore, UIA, ZoomText, SenseReader, PC-Talker, ZDSR and
     BoyPCReader, plus System Access and Window-Eyes as legacy backends.
   - The release only ships `windows-x64` and `windows-arm64`, so the **x86 DLL has to be built from
@@ -561,3 +562,43 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
 - Tested in that game: moving over the map, the space texts, the edge, the reset space and placing
   a token. Not tested yet: what Enter says after choosing, the round end, two-token birds and the
   opponent's tokens.
+
+### The mouse pointer over the hand (2026-12-22)
+
+- A player's report from tutorial chapter 3 (mod 0.4.0, game 1.8.1187): Enter did nothing on a die in
+  the birdfeeder. In the log the selection went back to a hand card (`PlayerHand/Bald_Eagle_145`)
+  after every die the zone selected and after every closed hint. Gamepad mode stayed on.
+- The cause: `PlayerHandDragSelection.Update` casts a ray through `PointerInput.Position` (on a PC
+  `Input.mousePosition`) in every frame, whichever controller is in use. While no hand card is
+  selected and no popup is on top, it selects the card under the pointer, and
+  `PlayerHandUI.OnBirdSelected` makes that card the EventSystem's selection. A popup, or the pointer
+  leaving the hand, calls `Deselect`; after that the next frame selects the card anew.
+- Reproduced with the released hand code. It depends on where the pointer rests. On the middle of a
+  card, the lifted card stays under the pointer: the selection is taken once, when a decision opens or
+  a popup closes, and Enter works again after the next arrow key. At the bottom edge the pointer is
+  on the resting card but below the lifted one, so the card rises and falls without end and takes the
+  selection after every step. That gave the player's log line by line.
+- `Decision.Submit` passes Enter to the hand card only while the hand is open (card preview). So
+  choosing an action still worked for the player, but dice and everything else that needs the
+  selection got no Enter.
+- The game's own "gamepad or mouse" is no use as a condition. Its mouse map knows only the left and
+  right button and the wheel, not movement; and after a click or a turn of the wheel it stays in mouse
+  mode, because digits and the arrows in a zone are handled by the mod and send nothing to the game.
+- `Input/MouseUse.cs` therefore decides itself: the mouse is in use from a click, a turn of the wheel
+  or a move of more than 10 pixels within a second until the next key press. It asks for the keys one
+  by one, as `Input.anyKeyDown` is true in every frame of this game (Unity 6000.3.10f1) without any
+  key down; `GetKeyDown` and `anyKey` are fine.
+- `Patches/HandHoverPatch.cs` skips the hand's `Update` while the mouse is not in use. When a key ends
+  the use of the mouse, the lifted card is lowered and loses the selection: an open zone selects its
+  item again (`ZoneNavigator.SelectAgain`), else the guard selects the screen's default. Without the
+  former, the default came silently, and Enter would have taken the first die instead of the one read
+  last. An open hand keeps its card. A card the mouse lifts is announced in an open zone as well.
+- The mod logs `[Hand] the mouse pointer rests over the hand ...` once per game start.
+- Tested in the game with the pointer at the bottom edge: the reported steps in chapter 3; the wheel
+  or a move of the mouse at the birdfeeder, followed by zone keys, by arrows without a zone and by
+  Enter alone; the open hand in chapter 4; trading a card for food in chapter 5. Not tested: playing
+  with the mouse (clicking and dragging cards).
+- In mouse mode the game writes "ActionElementMap in glyph is null" with a stack trace each time a
+  hand card is selected: the virtual controller has no button pictures. Harmless.
+- Reading session logs: the last 18 lines are `NullReferenceException` in sessions without problems,
+  too; they come when the game closes.

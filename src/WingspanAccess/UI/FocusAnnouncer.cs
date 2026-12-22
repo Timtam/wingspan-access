@@ -317,6 +317,24 @@ internal static class FocusAnnouncer
             top.TrySelectDefault();
     }
 
+    /// <summary>
+    /// Takes the game's selection away from an element below this one, where the mouse pointer had left
+    /// it. An open zone selects its item again; otherwise the guard selects the screen's default unless
+    /// something else is selected by then.
+    /// </summary>
+    public static void ReleaseSelectionIn(Transform owner)
+    {
+        EventSystem eventSystem = EventSystem.current;
+        GameObject selected = eventSystem == null ? null : eventSystem.currentSelectedGameObject;
+        if (selected == null || !selected.transform.IsChildOf(owner))
+            return;
+
+        Plugin.Logger.LogInfo($"[Focus] {selected.name} was only selected by the mouse pointer, letting go of it");
+        eventSystem.SetSelectedGameObject(null);
+        if (!Zones.ZoneNavigator.SelectAgain())
+            _guardFrame = Time.frameCount + SelectionGraceFrames;
+    }
+
     private static int _popupId;
     private static List<string> _popupTexts = new();
     private static int _nextPopupCheck;
@@ -386,8 +404,9 @@ internal static class FocusAnnouncer
         if (top != null && SilentFocusScreens.Contains(top.GetIl2CppType().Name))
             return;
 
-        // In a zone the zone navigator announces its items; the game's selection only follows it.
-        if (Zones.ZoneNavigator.IsActive)
+        // In a zone the zone navigator announces its items; the game's selection only follows it. A
+        // hand card the mouse pointer selects is announced here, as Enter may act on it.
+        if (Zones.ZoneNavigator.IsActive && !Input.MouseUse.IsInUse)
         {
             Plugin.Logger.LogInfo($"[Focus] (zone) {UiText.PathOf(selected)}");
             return;

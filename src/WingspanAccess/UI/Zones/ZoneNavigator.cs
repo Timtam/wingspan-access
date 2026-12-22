@@ -290,9 +290,35 @@ internal static class ZoneNavigator
         _line = -1;
         _lines = null;
         ZoneItem item = items[_index];
-        _enterBlocked = (_zone is HandZone || SelectionAllowed(Screens.Top())) && !_zone.Select(item);
-        _selectionPending = _enterBlocked && _zone.SelectionPending;
+        if (SelectsItems)
+            Select(item);
+        else
+            _enterBlocked = _selectionPending = false;
         ScreenReader.SayTransient($"{item.Summary}, {Loc.Get("position", _index + 1, items.Count)}");
+    }
+
+    /// <summary>Whether the cursor selects its item in the game as well.</summary>
+    private static bool SelectsItems => _zone is HandZone || SelectionAllowed(Screens.Top());
+
+    private static void Select(ZoneItem item)
+    {
+        _enterBlocked = !_zone.Select(item);
+        _selectionPending = _enterBlocked && _zone.SelectionPending;
+    }
+
+    /// <summary>
+    /// Selects the item under the cursor in the game once more, after the mouse pointer had taken the
+    /// selection: Enter has to act on the item that was read last. False if there is no such item.
+    /// </summary>
+    public static bool SelectAgain()
+    {
+        if (!IsActive || _index < 0 || !SelectsItems)
+            return false;
+        List<ZoneItem> items = _zone.Items();
+        if (_index >= items.Count)
+            return false;
+        Select(items[_index]);
+        return !_enterBlocked || _selectionPending;
     }
 
     private static void Detail(int step)

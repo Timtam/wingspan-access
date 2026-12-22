@@ -5,6 +5,18 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Fixed
+
+- Enter did nothing on a die in the birdfeeder (reported from tutorial chapter 3) while the mouse
+  pointer lay over your hand at the bottom of the screen. The game selects the hand card under the
+  pointer again and again, even when the mouse does not move, and so took the selection from the die
+  you had just moved to. This could also hit other choices, such as face-up birds or birds on your
+  board. The hand now ignores the pointer while you use the keyboard; moving the mouse brings the
+  game's mouse control back.
+- With a zone open, a bump of the mouse could select another hand card without a word, and Enter then
+  acted on that card. The card is now read out. In the hand, the arrow keys go on from there; in any
+  other zone, your next key press goes back to the item you were on.
+
 ## [0.4.0] - 2026-12-13
 
 ### Added
