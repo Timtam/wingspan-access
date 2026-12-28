@@ -70,6 +70,35 @@ internal static class GoalMatDescriber
         return lines.Count == 0 ? string.Empty : lines[0];
     }
 
+    /// <summary>Whether the screen is the goal board (not the duet map, which the same screen shows in a duet game).</summary>
+    public static bool IsBoard(GamepadScreen screen) =>
+        screen != null && screen.GetIl2CppType().Name == ScreenType && !DuetMapKeys.IsDuetBoard(screen);
+
+    /// <summary>
+    /// The game's explanation of the goal on the line Up and Down are on, which others see on its tile
+    /// (F3); null on the points and on the nectar board.
+    /// </summary>
+    public static string Explanation(GamepadScreen screen)
+    {
+        Transform flow = screen.transform.Find("StandardFlow");
+        if (flow == null || OpenPanel(flow) != "Goals_Panel")
+            return null;
+        List<(int Round, Transform Track)> rounds = Rounds(flow.Find("Goals_Panel"));
+        return _line >= 0 && _line < rounds.Count ? Game.GameReader.GoalExplanation(rounds[_line].Round) : null;
+    }
+
+    /// <summary>
+    /// Whether the tutorial keeps the board open until its step is done. The game then ignores Enter,
+    /// Space, Escape and G on it.
+    /// </summary>
+    public static bool IsHeldOpen(GamepadScreen screen)
+    {
+        var board = IsBoard(screen) ? screen.TryCast<View.UI.Game.Windows.Goals.GoalAndNectarMat_Screen>() : null;
+        if (board == null || UIGod.I == null)
+            return false;
+        return board.TutorialNeedsOpenedGoalsScreen || (board.isTutorial && UIGod.I.AcceptButtonMenu?.IsButtonOnClickBlocked == true);
+    }
+
     /// <summary>Whether the board is open, whose lines Up and Down read instead of moving the game's selection.</summary>
     public static bool TakesArrows(string topType) => topType == ScreenType;
 
@@ -83,6 +112,8 @@ internal static class GoalMatDescriber
         }
 
         ReadLines(top);
+        if (ClosingKeyDown() && !Zones.ZoneNavigator.IsActive && IsHeldOpen(top))
+            Game.TutorialAnnouncer.RepeatKeys();
 
         if (Time.frameCount < _nextCheck)
             return;
@@ -107,6 +138,10 @@ internal static class GoalMatDescriber
         if (lines.Count > 0)
             ScreenReader.SayTransient(lines[0], interrupt: false);
     }
+
+    private static bool ClosingKeyDown() =>
+        UnityEngine.Input.GetKeyDown(KeyCode.Return) || UnityEngine.Input.GetKeyDown(KeyCode.KeypadEnter) ||
+        UnityEngine.Input.GetKeyDown(KeyCode.Space) || UnityEngine.Input.GetKeyDown(KeyCode.Escape) || UnityEngine.Input.GetKeyDown(KeyCode.G);
 
     private static void ReadLines(GamepadScreen top)
     {
@@ -142,14 +177,25 @@ internal static class GoalMatDescriber
 
     private static IEnumerable<string> GoalRows(Transform panel)
     {
-        for (int round = 1; round <= 4; round++)
+        foreach (var (round, track) in Rounds(panel))
         {
-            Transform track = FindActive(panel, "WithSlider" + round);
-            if (track == null)
-                continue;
             string goal = Game.GameReader.GoalText(round) ?? string.Empty;
             yield return Loc.Get("goalmat.round", round, goal, ModelStandings(round) ?? Standings(track), Places(track));
         }
+    }
+
+    /// <summary>The rounds the goal board shows, with their tracks, in the order of its lines.</summary>
+    private static List<(int Round, Transform Track)> Rounds(Transform panel)
+    {
+        var rounds = new List<(int, Transform)>();
+        for (int round = 1; round <= 4; round++)
+        {
+            Transform track = FindActive(panel, "WithSlider" + round);
+            if (track != null)
+                rounds.Add((round, track));
+        }
+
+        return rounds;
     }
 
     private static IEnumerable<string> NectarRows(Transform panel)

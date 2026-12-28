@@ -895,6 +895,7 @@ internal sealed class GoalsZone : Zone
             items.Add(new ZoneItem
             {
                 Summary = standings == null ? summary : $"{summary}: {standings}",
+                Explanation = () => GameReader.GoalExplanation(current),
                 Details = () =>
                 {
                     var lines = new List<string> { Loc.Get("game.goal", current, goal) };

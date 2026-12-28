@@ -107,10 +107,42 @@ internal static class ScreenReaderCommands
 
     private static void ReadTooltip()
     {
+        if (Zones.ZoneNavigator.NothingChosen)
+        {
+            ScreenReader.SayTransient(Loc.Get("zone.choose_first"));
+            return;
+        }
+
+        string description = Description();
+        bool found = !string.IsNullOrWhiteSpace(description);
+        ScreenReader.SayTransient(found ? description : Loc.Get("tooltip.none"));
+        if (found)
+            Game.TutorialAnnouncer.DescriptionRead();
+    }
+
+    /// <summary>
+    /// The game's description of what the player is on: a round goal in zone 0 or on the goal board
+    /// (the game's selection knows neither), else the control the game has selected. Null if there is
+    /// none, or if a zone's cursor is on something the game has not selected.
+    /// </summary>
+    private static string Description()
+    {
+        string goal = Zones.ZoneNavigator.CurrentExplanation;
+        if (goal != null)
+            return goal;
+        if (Zones.ZoneNavigator.IsActive && !Zones.ZoneNavigator.ItemIsSelected)
+            return null;
+        GamepadScreen top = Screens.Top();
+        if (GoalMatDescriber.IsBoard(top) && !Zones.ZoneNavigator.IsActive)
+            return GoalMatDescriber.Explanation(top);
+
+        // During a game a button of the closed menu can still be selected; nobody sees that one.
         UnityEngine.EventSystems.EventSystem eventSystem = UnityEngine.EventSystems.EventSystem.current;
         GameObject selected = eventSystem == null ? null : eventSystem.currentSelectedGameObject;
-        List<string> texts = selected == null ? new List<string>() : Tooltips.TextsFor(selected);
-        ScreenReader.SayTransient(texts.Count > 0 ? UiText.JoinSentences(texts) : Loc.Get("tooltip.none"));
+        if (selected == null || !selected.activeInHierarchy || FocusAnnouncer.InClosedScreen(selected))
+            return null;
+        List<string> texts = Tooltips.TextsFor(selected);
+        return texts.Count > 0 ? UiText.JoinSentences(texts) : null;
     }
 
     private static void AnnounceStatus()

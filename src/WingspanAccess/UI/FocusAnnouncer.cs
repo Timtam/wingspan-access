@@ -204,8 +204,10 @@ internal static class FocusAnnouncer
         }
 
         // Key hints may belong to a base type, e.g. all decisions that discard cards from the hand.
-        // Back from the atlas's filters, the atlas's hint is not read again.
-        for (Il2CppSystem.Type type = AtlasDescriber.Returning(screen) ? null : screen.GetIl2CppType(); type != null; type = type.BaseType)
+        // Back from the atlas's filters, the atlas's hint is not read again. While the tutorial keeps the
+        // goal board open, Enter does not close it; the tutorial says the keys of its step.
+        bool noHint = AtlasDescriber.Returning(screen) || GoalMatDescriber.IsHeldOpen(screen);
+        for (Il2CppSystem.Type type = noHint ? null : screen.GetIl2CppType(); type != null; type = type.BaseType)
         {
             string hint = "hint." + type.Name;
             if (Localization.Loc.Has(hint))
@@ -235,13 +237,8 @@ internal static class FocusAnnouncer
     /// <summary>Last selection seen inside each screen, restored when the screen becomes the top again.</summary>
     private static readonly Dictionary<int, GameObject> LastSelectionPerScreen = new();
 
-    /// <summary>
-    /// Menus and popups own the selection. Decisions may select board elements elsewhere, so there
-    /// the mod only steps in when nothing at all is selected. The game does not pick a default
-    /// selection by itself while the virtual controller is used.
-    /// </summary>
     /// <summary>Whether the element lies in a screen that is hidden and not on the game's screen stack any more.</summary>
-    private static bool InClosedScreen(GameObject element)
+    internal static bool InClosedScreen(GameObject element)
     {
         GamepadScreen owner = element.GetComponentInParent<GamepadScreen>();
         if (owner == null || new Visibility(owner.transform.root).IsVisible(owner.transform))
@@ -257,6 +254,11 @@ internal static class FocusAnnouncer
         return true;
     }
 
+    /// <summary>
+    /// Menus and popups own the selection. Decisions may select board elements elsewhere, so there
+    /// the mod only steps in when nothing at all is selected. The game does not pick a default
+    /// selection by itself while the virtual controller is used.
+    /// </summary>
     private static void KeepSelectionInMenu(GamepadScreen top)
     {
         EventSystem eventSystem = EventSystem.current;

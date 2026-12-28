@@ -362,13 +362,15 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
 - All 14 chapters of the base game were played through with the keyboard (2026-11-09). Handled
   task types now also include ClickHideInterface, DiscardEggToDrawCard, ChooseBonusCard,
   tooltips, overview, goals; the food and card hints depend on the decision under the bubble
-  (birdfeeder or supply; tray, hand or board). Tooltip tasks did not come up in the base game.
+  (birdfeeder or supply; tray, hand or board). One step was skipped without being noticed, see "The
+  tooltip step of tutorial chapter 10".
 - The tray zone shows only cards that still have a view in the tray: cards taken this turn stay in
   `BirdsDeckState.Visible` until the turn ends.
 - The payment proposal can be plain pictures in `CostPaymentState/Background/FoodPanel`; the food
   sprite names are `food_seed`, `food_fruit`, ... and `food_inverebrate` (sic). Eggs picked for a
   bird's place are counted in `EggsPaymentStateController.ChooseEggsPanel.payment`.
-- Untested: the expansion tutorials (Europe, Oceania, Asia, Duet).
+- Untested: the expansion tutorials (Europe, Oceania, Asia, Duet). For the steps there without a key
+  hint, see "All tutorial steps" below.
 - With the computer-use test harness the first key of a batch is sometimes lost (the window is
   re-activated); a Shift tap first avoids it. Not seen with a real keyboard so far.
 
@@ -610,7 +612,8 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
 - `prism_backend_output` of the NVDA backend is `speak` (`cancelSpeech` when interrupting, then
   `speakText`) followed by `braille` (`brailleMessage`); each failure gives the same error 9.
   Messages that do not interrupt failed as well, so it is not `cancelSpeech`. As the speech arrived,
-  `brailleMessage` is the likely one. That is inferred: the log could not tell.
+  `brailleMessage` was the likely one. Confirmed by the same player's next log (0.4.1, 2026-12-27):
+  one `Prism braille output failed: Internal backend error (9)`, no error for speech.
 - `ScreenReader.Say` now calls `prism_backend_speak` and `prism_backend_braille` on its own, and logs
   `Prism speech output failed` or `Prism braille output failed` once until it works again. In 0.18.3
   `output` does the same two calls for NVDA, JAWS, ZDSR, System Access and Window-Eyes, and only
@@ -634,3 +637,51 @@ Escape leaves. Enter, Space and Tab stay with the game. The key table is at the 
 - Prism's documentation says that its NVDA connection does not come back after NVDA restarts, and that
   the backend should be created again then. The code for this is the same as in 0.18.3; the mod does
   not do that. Still to be tried: restarting NVDA while the game runs.
+
+### The tooltip step of tutorial chapter 10 (2026-12-27)
+
+- Report (0.4.1): stuck on the goal board at the end of round 1; "Enter closes" did nothing. The step
+  is `ClickOnTooltipsOrMouseOverTooltipTask` ("Base_Ch10/End of round Tooltips"). Its last hint asks
+  to hover the mouse over a goal tile. All of the following is read from the game's code and data.
+- The step is done when `UIGod.I.MouseOverTooltips` is raised, which only
+  `ShowTooltipOnPointerOver.HideTooltips` does (a tooltip shown at the visible mouse pointer goes
+  away again), or when the tooltips are switched off (`TooltipsButtonClicked` with false, as `_open`
+  is false in the data). So I twice also gets past it; the first I does nothing for the step.
+- Until then the board cannot be closed: `GoalAndNectarMat_Screen.Hide()` returns without a sound
+  while, in a tutorial, `UIGod.I.AcceptButtonMenu` is blocked or `TutorialNeedsOpenedGoalsScreen` is
+  set. Enter (`Submit`), Space (`GamepadAccept`), Escape (`GamepadBack`) and G (`ShowGoals`) all end
+  there. While the board's round end animation runs (`flowCoroutine`), Enter skips it, and the other
+  keys do nothing in a tutorial (except Space in the Oceania one). On the duet map Enter never
+  closes; G does.
+- The mod now raises `MouseOverTooltips` once F3 has read a description
+  (`TutorialAnnouncer.DescriptionRead`). `GoalMatDescriber.IsHeldOpen` checks the two conditions: the
+  board's key hint ("Enter closes") is left out then, and a closing key repeats the step's keys.
+- The board's lines are the mod's own, so the EventSystem's selection on the board is a control behind
+  it. F3 therefore asks `ZoneNavigator.CurrentExplanation` and `GoalMatDescriber.Explanation` first.
+- The run of 2026-11-09 went from `WaitForEndRoundGoalsTask` straight to `ConfirmTask`; the mouse
+  pointer probably lay on a goal tile. For a test, keep the pointer off the goal tiles.
+- Tested in the game on 2026-12-28, three runs to the end of the chapter: while the step waits, Enter,
+  Space, Escape and G only repeat the keys; F3 on any line completes it; the board then closes with
+  Enter or Space. I twice works too: the first I shows all tooltips (nothing is said), the second
+  hides them and completes the step.
+- F3 before that read the wrong thing during a game: the EventSystem often still holds a button of
+  the closed start menu (`PlayerTypeButton`, inactive in the hierarchy), and its tooltip was read. F3
+  now skips a hidden selection, and in an open zone everything but the zone's own item. A bird card
+  has no tooltip of its own, so F3 says "No description" there.
+
+### All tutorial steps (2026-12-27)
+
+- The chapters are prefabs (`Base_Ch1` to `Duet_Ch6`) in `shareddependencies_assets_all_*.bundle`, not
+  in the `scenes_scenes_tutorial*` bundles, which hold only the interface. The bundle has type trees;
+  the class of each step comes from the `*_monoscripts_*` bundle. 781 steps in 37 chapters.
+- Only the step above needs the mouse. No chapter uses `ClickTooltipsTask` or `MouseOverTooltipTask`.
+- In the base game every step that waits for the player has a key hint in `TaskKeys`.
+- Steps of the expansions that wait for the player without a key hint (the hints of the decision or of
+  the duet map still apply; none of these was played):
+  - Asia: `CasinoRollTask` (chapter 1), `CasinoRollForBonusCardTask` (2), `ChooseHabitatToMoveToTask`
+    (4), `ChooseAnyBirdCardButTask` (5), `ChooseContiguousGroupTask` (7)
+  - Duet: `ChooseSlotsToPlaceDuetTokenTask` (2 to 6), `ClickChangePaymentButtonTask` (2),
+    `UseSpareTokenActionTask` (4)
+  - Europe: `YesNoDecisionTask` (3), `ClickChangePaymentButtonTask` and `ChooseAnyBirdCardButTask` (5)
+  - Oceania: `RerollBirdfeederAsMatActionTask` (3), `ChooseAnyBirdCardButTask` and
+    `ResetTrayAsMatActionTask` (4)

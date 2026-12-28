@@ -14,6 +14,9 @@ internal sealed class ZoneItem
     public Func<UnityEngine.UI.Selectable> Control;
     public object Tag;
 
+    /// <summary>The game's explanation of the item for F3, if the item is no control that has a tooltip (a round goal).</summary>
+    public Func<string> Explanation;
+
     /// <summary>The bird the item stands for (0 if none), for its sound and spoken trivia.</summary>
     public int BirdId;
 }

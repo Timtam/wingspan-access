@@ -5,6 +5,21 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+### Fixed
+
+- Tutorial chapter 10 no longer gets stuck on the goal board at the end of round 1. The tutorial
+  waits there until you have looked up what a goal means, and until then the game ignores every key
+  that would close the board. The keys the mod named for this were wrong, and so was its hint that
+  Enter closes the board. Now Up and Down choose a goal, F3 reads what it means, and the tutorial
+  goes on. Pressing Enter, Space, Escape or G too early repeats this hint.
+- F3 on the goal board now reads what the goal of the current line means, and in the round goals (0)
+  what the selected goal means. Before, it read a control behind the board, such as the food trade.
+- During a game F3 no longer reads the help of a button in the closed menu (about choosing the kind
+  of player). In a zone it describes only the item you are on, and right after you open a zone it
+  asks you to choose with the arrow keys first.
+- Tutorial: when a step wants the goal board closed, the hint says "Press G to close the goal board"
+  instead of "Press G for the goal board".
+
 ## [0.4.1] - 2026-12-22
 
 ### Fixed

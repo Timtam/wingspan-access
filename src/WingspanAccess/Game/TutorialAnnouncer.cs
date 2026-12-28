@@ -28,6 +28,52 @@ internal static class TutorialAnnouncer
     /// </summary>
     public static float LastSpokeAt { get; private set; } = -100f;
 
+    /// <summary>
+    /// The current step has shown its hints and waits until the description of a round goal was looked
+    /// at (chapter 10). The game counts a tooltip that was shown at the mouse pointer and is gone again,
+    /// or its tooltip button, but only when that turns the tooltips off; opening them does nothing.
+    /// </summary>
+    private static bool WaitsForDescription
+    {
+        get
+        {
+            Tutorial.Task task = WaitingTask();
+            return task != null && IsDescriptionTask(task);
+        }
+    }
+
+    /// <summary>
+    /// F3 has read a description: with the keyboard that is what a tooltip at the mouse pointer is for
+    /// others, so a step that waits for one is done.
+    /// </summary>
+    public static void DescriptionRead()
+    {
+        if (!WaitsForDescription || UIGod.I == null)
+            return;
+        Plugin.Logger.LogInfo("[Tutorial] description read, the step is done");
+        LastSpokeAt = Time.realtimeSinceStartup; // a screen that opens now is announced after the description
+        UIGod.I.MouseOverTooltips.Invoke();
+    }
+
+    /// <summary>Says once more which keys the current step waits for, after a key the game ignores until then.</summary>
+    public static void RepeatKeys()
+    {
+        Tutorial.Task task = WaitingTask();
+        string keys = task == null ? null : TaskKeys(task);
+        if (keys != null)
+            ScreenReader.SayTransient(keys);
+    }
+
+    /// <summary>The current step if it has shown all its hints and waits for the player; else null.</summary>
+    private static Tutorial.Task WaitingTask()
+    {
+        Tutorial.Task task = _driver == null ? null : _driver._currentTask;
+        return task == null || task._hintIndex < (task.Hints?.Count ?? 0) ? null : task;
+    }
+
+    private static bool IsDescriptionTask(Tutorial.Task task) =>
+        task.TryCast<Tutorial.ClickOnTooltipsOrMouseOverTooltipTask>() != null || task.TryCast<Tutorial.MouseOverTooltipTask>() != null;
+
     public static void Tick(GamepadScreen top)
     {
         if (Time.frameCount < _nextCheck)
@@ -191,8 +237,9 @@ internal static class TutorialAnnouncer
             return Loc.Get("tutorial.keys.reroll");
         if (task.TryCast<Tutorial.CacheOrTakeSeedTask>() != null)
             return Loc.Get("tutorial.keys.option");
-        if (task.TryCast<Tutorial.ClickTooltipsTask>() != null || task.TryCast<Tutorial.ClickOnTooltipsOrMouseOverTooltipTask>() != null ||
-            task.TryCast<Tutorial.MouseOverTooltipTask>() != null)
+        if (IsDescriptionTask(task))
+            return Loc.Get("tutorial.keys.goal_description");
+        if (task.TryCast<Tutorial.ClickTooltipsTask>() != null)
             return Loc.Get("tutorial.keys.tooltips");
         if (task.TryCast<Tutorial.ClickHideInterfaceTask>() != null)
             return Loc.Get("tutorial.keys.hide_interface");
@@ -211,8 +258,9 @@ internal static class TutorialAnnouncer
         var portrait = task.TryCast<Tutorial.ClickPlayerPortraitTask>();
         if (portrait != null)
             return Loc.Get("tutorial.keys.portrait", PlayerNameById(portrait.PlayerID));
-        if (task.TryCast<Tutorial.OpenGoalsTask>() != null)
-            return Loc.Get("tutorial.keys.goals");
+        var goals = task.TryCast<Tutorial.OpenGoalsTask>();
+        if (goals != null)
+            return Loc.Get(goals.Open ? "tutorial.keys.goals" : "tutorial.keys.goals_close");
         if (task.TryCast<Tutorial.ShowOverviewTask>() != null)
             return Loc.Get("tutorial.keys.overview");
         if (task.TryCast<Tutorial.GoBackTask>() != null)

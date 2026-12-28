@@ -731,7 +731,8 @@
   "tutorial.keys.exchange": "Drücke X, um zu tauschen.",
   "tutorial.keys.reroll": "Drücke 4 für das Vogelhäuschen, springe mit Ende zum Schalter Neu würfeln und drücke Enter.",
   "tutorial.keys.option": "Wähle die Option mit Links und Rechts und drücke Enter.",
-  "tutorial.keys.tooltips": "Drücke I, um die Tooltips einzuschalten. F3 liest die Beschreibung des gewählten Elements.",
+  "tutorial.keys.tooltips": "Drücke I, um die Tooltips zu zeigen, und noch einmal I, um sie auszublenden.",
+  "tutorial.keys.goal_description": "Hoch und Runter wählen ein Ziel, F3 liest, was es bedeutet. Danach geht die Anleitung weiter.",
   "tutorial.keys.hide_interface": "Drücke H, um die Oberfläche aus- und wieder einzublenden.",
   "tutorial.keys.overview_close": "Drücke O, um die Übersicht zu schließen.",
   "tutorial.keys.supply_food": "Wähle das Futter mit den Pfeiltasten und drücke Enter.",
@@ -739,6 +740,7 @@
   "tutorial.keys.board_several": "Wähle die Vögel auf deinem Spielbrett mit 1, 2 oder 3 und den Pfeiltasten, markiere sie mit Enter und bestätige mit der Leertaste.",
   "tutorial.keys.portrait": "Drücke 9 für die Spieler, wähle {0} mit Links und Rechts und drücke Enter. Danach lesen 1 bis 3 dieses Spielbrett.",
   "tutorial.keys.goals": "Drücke G für die Zieltafel.",
+  "tutorial.keys.goals_close": "Drücke G, um die Zieltafel zu schließen.",
   "tutorial.keys.overview": "Drücke O, um die Übersicht der Lebensräume zu öffnen oder zu schließen.",
   "tutorial.keys.back": "Drücke Escape, um zurückzugehen.",
   "tutorial.keys.enter": "Drücke Enter, um weiterzumachen."

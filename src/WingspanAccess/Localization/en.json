@@ -732,7 +732,8 @@
   "tutorial.keys.exchange": "Press X to trade.",
   "tutorial.keys.reroll": "Press 4 for the birdfeeder, press End to reach the reroll button and press Enter.",
   "tutorial.keys.option": "Choose the option with Left and Right and press Enter.",
-  "tutorial.keys.tooltips": "Press I to turn on the tooltips. F3 reads the description of the selected element.",
+  "tutorial.keys.tooltips": "Press I to show the tooltips, press I again to hide them.",
+  "tutorial.keys.goal_description": "Up and Down choose a goal, F3 reads what it means. Then the tutorial goes on.",
   "tutorial.keys.hide_interface": "Press H to hide the interface and show it again.",
   "tutorial.keys.overview_close": "Press O to close the overview.",
   "tutorial.keys.supply_food": "Choose the food with the arrow keys and press Enter.",
@@ -740,6 +741,7 @@
   "tutorial.keys.board_several": "Choose the birds on your board with 1, 2 or 3 and the arrow keys, mark each with Enter and confirm with Space.",
   "tutorial.keys.portrait": "Press 9 for the players, choose {0} with Left and Right and press Enter. Then 1 to 3 read that board.",
   "tutorial.keys.goals": "Press G for the goal board.",
+  "tutorial.keys.goals_close": "Press G to close the goal board.",
   "tutorial.keys.overview": "Press O to open or close the overview of the habitats.",
   "tutorial.keys.back": "Press Escape to go back.",
   "tutorial.keys.enter": "Press Enter to continue."

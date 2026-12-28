@@ -56,15 +56,29 @@ internal static class ZoneNavigator
     public static bool IsActive => _zone != null && !_paused;
 
     /// <summary>The bird under the cursor of the open zone, 0 if there is none.</summary>
-    public static int CurrentBirdId
+    public static int CurrentBirdId => CurrentItem()?.BirdId ?? 0;
+
+    /// <summary>The game's explanation of the item under the cursor of the open zone; null if it has none.</summary>
+    public static string CurrentExplanation => CurrentItem()?.Explanation?.Invoke();
+
+    /// <summary>
+    /// Whether the game has selected the item under the cursor of the open zone too. Before the first
+    /// arrow press that is the item the press would read (a card of the open hand). If not, the game's
+    /// selection says nothing about the zone.
+    /// </summary>
+    public static bool ItemIsSelected =>
+        IsActive && (_index < 0 ? _zone.SelectedIndex(_zone.Items()) >= 0 : SelectsItems && !_enterBlocked);
+
+    /// <summary>The open zone was only entered so far: neither the arrow keys nor the game chose an item in it.</summary>
+    public static bool NothingChosen => IsActive && _index < 0 && !ItemIsSelected;
+
+    /// <summary>The item under the cursor of the open zone, null if there is none.</summary>
+    private static ZoneItem CurrentItem()
     {
-        get
-        {
-            if (!IsActive || _index < 0)
-                return 0;
-            List<ZoneItem> items = _zone.Items();
-            return _index < items.Count ? items[_index].BirdId : 0;
-        }
+        if (!IsActive || _index < 0)
+            return null;
+        List<ZoneItem> items = _zone.Items();
+        return _index < items.Count ? items[_index] : null;
     }
 
     /// <summary>

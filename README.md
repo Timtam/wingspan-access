@@ -140,7 +140,7 @@ While the mod is running it replaces the game's own keyboard shortcuts. The mous
 | Escape | Back (gamepad B). Inside a zone: back to the game |
 | Backspace | Take the last picked food out again (paying for a bird, caching food on a bird) |
 | X | Context action (gamepad X), for example trade a card for food or reroll the birdfeeder |
-| G | Goal board. Up and Down read it line by line (one round, one nectar habitat, your points), Home and End jump, Left and Right switch between goals and nectar. In a duet game it shows the duet map, see "Duet mode" |
+| G | Goal board. Up and Down read it line by line (one round, one nectar habitat, your points), Home and End jump, F3 reads what the goal means, Left and Right switch between goals and nectar. In a duet game it shows the duet map, see "Duet mode" |
 | O | Overview of the habitats |
 | I | Show the game's tooltips (gamepad right stick); F3 reads the description of the selected element |
 | H | Hide the interface and show it again (gamepad left stick) |
@@ -153,7 +153,7 @@ While the mod is running it replaces the game's own keyboard shortcuts. The mous
 | F10 | Pause menu |
 | F1 | List the keys |
 | F2 | Read the whole screen, including the current task |
-| F3 | Read the description (tooltip) of the selected element |
+| F3 | Read the description (tooltip) of the selected element; on the goal board and in the round goals (0), what the goal means |
 | F4 | Report a problem: press twice to open the report window beside the game (see "Reporting a problem") |
 | F5 | Check for updates. Twice: install the update (see "Updates") |
 | F11 | Mod status: speech output, language, current screen |
