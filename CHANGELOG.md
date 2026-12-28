@@ -5,6 +5,8 @@ release workflow turns that section into the next version and uses it as the rel
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-28
+
 ### Fixed
 
 - Tutorial chapter 10 no longer gets stuck on the goal board at the end of round 1. The tutorial
